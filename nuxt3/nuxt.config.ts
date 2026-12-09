@@ -1,5 +1,6 @@
 // @ts-ignore
 export default defineNuxtConfig({
+  srcDir: '.',
   ssr: false,
   runtimeConfig: {
       public: {

@@ -1,0 +1,41 @@
+name: Nuxt upgrade verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate-and-test:
+    if: github.event.pull_request.head.ref == 'codex/nuxt-4-compatibility' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: nuxt3
+    env:
+      NUXT_TELEMETRY_DISABLED: '1'
+      NUXT_PUBLIC_API_REMOTE_HOST: http://127.0.0.1:8002
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Record regenerated npm lockfile
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const lock = JSON.stringify(JSON.parse(readFileSync('package-lock.json','utf8')));
+          console.log('LOCK_SHA256 ' + createHash('sha256').update(lock).digest('hex'));
+          for (let i = 0; i < lock.length; i += 4000) console.log('LOCK_PART ' + lock.slice(i, i + 4000));
+          NODE
+      - run: npm ci
+      - run: npm run test:calc
+      - run: npm run build
+      - run: test -s .output/public/index.html && test -s .output/public/manifest.webmanifest && test -s .output/public/sw.js
