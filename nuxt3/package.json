@@ -30,5 +30,12 @@
     "idb-keyval": "^6.2.1",
     "pinia": "^2.2.5",
     "posthog-js": "^1.100.0"
+  },
+  "overrides": {
+    "@vercel/nft": {
+      "@mapbox/node-pre-gyp": {
+        "tar": "^8.1.6"
+      }
+    }
   }
 }
