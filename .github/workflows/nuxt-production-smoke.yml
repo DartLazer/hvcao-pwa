@@ -21,7 +21,7 @@ jobs:
       - name: Start Nuxt and request application routes and PWA assets
         run: |
           set -euo pipefail
-          container=$(docker run --detach --publish 127.0.0.1:3000:3000 hvcao-nuxt-smoke npx nuxt start)
+          container=$(docker run --detach --publish 127.0.0.1:3000:3000 hvcao-nuxt-smoke)
           trap 'docker logs "$container"; docker rm --force "$container" >/dev/null' EXIT
           url=http://127.0.0.1:3000
           curl --retry 25 --retry-all-errors --retry-delay 1 --retry-max-time 32 --max-time 4 --fail --silent --show-error --output /dev/null "$url/"
@@ -35,6 +35,7 @@ jobs:
           grep -q 'precacheAndRoute' "$RUNNER_TEMP/sw.js"
           grep -q 'static/mobile_bg.jpg' "$RUNNER_TEMP/sw.js"
           grep -q 'static/desktop_bg.png' "$RUNNER_TEMP/sw.js"
+          curl --fail --silent --show-error --head "$url/sw.js" | grep -qi '^Cache-Control: no-cache'
 
   backend:
     if: github.event.pull_request.head.ref == 'codex/nuxt-4-compatibility' && github.event.pull_request.head.repo.full_name == github.repository
