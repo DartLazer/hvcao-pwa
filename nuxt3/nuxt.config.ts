@@ -30,7 +30,7 @@ export default defineNuxtConfig({
 
   pwa: {
       registerType: 'autoUpdate',
-      includeAssets: ['~/assets/styles/main.scss', '~/assets/styles/background.css', '~/public/static/mobile_bg.jpg', '~/public/static/desktop_bg.png'],
+      includeAssets: ['static/mobile_bg.jpg', 'static/desktop_bg.png'],
       manifest: {
           name: 'HV CAO Pwa',
           short_name: 'HVCAO',

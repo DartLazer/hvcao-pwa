@@ -1,0 +1,45 @@
+name: Nuxt production smoke test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    if: github.event.pull_request.head.ref == 'codex/nuxt-4-compatibility' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Nuxt Docker image
+        run: docker build --file Nuxt3Dockerfile --build-arg NUXT_PUBLIC_API_REMOTE_HOST=http://127.0.0.1:8002 --tag hvcao-nuxt-smoke .
+      - name: Start Nuxt and request application routes and PWA assets
+        run: |
+          set -euo pipefail
+          container=$(docker run --detach --publish 127.0.0.1:3000:3000 hvcao-nuxt-smoke npx nuxt start)
+          trap 'docker logs "$container"; docker rm --force "$container" >/dev/null' EXIT
+          url=http://127.0.0.1:3000
+          curl --retry 20 --retry-connrefused --retry-delay 1 --max-time 4 --fail --silent --show-error --output /dev/null "$url/"
+          for route in /login /blokbescherming /pensioencalculator; do
+            curl --fail --silent --show-error "$url$route" > "$RUNNER_TEMP/nuxt-route.html"
+            grep -q '<div id="__nuxt"' "$RUNNER_TEMP/nuxt-route.html"
+          done
+          curl --fail --silent --show-error "$url/manifest.webmanifest" > "$RUNNER_TEMP/manifest.json"
+          node -e 'const m=require(process.argv[1]); if (m.start_url !== "/" || !m.icons?.length) throw new Error("Unexpected PWA manifest")' "$RUNNER_TEMP/manifest.json"
+          curl --fail --silent --show-error "$url/sw.js" > "$RUNNER_TEMP/sw.js"
+          grep -q 'precacheAndRoute' "$RUNNER_TEMP/sw.js"
+
+  backend:
+    if: github.event.pull_request.head.ref == 'codex/nuxt-4-compatibility' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --file api/ApiDjangoDockerfile api
