@@ -1,0 +1,33 @@
+name: Dependabot Docker verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    if: github.event.pull_request.head.ref == 'codex/dependabot-compatible-updates' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: nuxt
+            dockerfile: Nuxt3Dockerfile
+            context: .
+          - name: api
+            dockerfile: api/ApiDjangoDockerfile
+            context: api
+    name: Build ${{ matrix.name }} image
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --file "$DOCKERFILE" "$BUILD_CONTEXT"
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          BUILD_CONTEXT: ${{ matrix.context }}
