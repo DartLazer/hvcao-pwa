@@ -22,7 +22,7 @@ test('pensioen calculator returns stable representative outputs', () => {
     employmentPercentage: 100,
     age: 25,
     selectedPercentage: 15,
-  }), 672.47)
+  }), 726.23)
 
   assert.equal(calculatePension({
     func: 'FO',
@@ -30,7 +30,7 @@ test('pensioen calculator returns stable representative outputs', () => {
     employmentPercentage: 75,
     age: 40,
     selectedPercentage: 12,
-  }), 946.1)
+  }), 1121.34)
 
   assert.equal(calculatePension({
     func: 'CPT',
@@ -38,17 +38,17 @@ test('pensioen calculator returns stable representative outputs', () => {
     employmentPercentage: 100,
     age: 57,
     selectedPercentage: 15,
-  }), 4855.94)
+  }), 5222.74)
 })
 
-test('pensioen calculator keeps tax-boundary behavior', () => {
+test('pensioen calculator applies the effective net rate near the tax boundary', () => {
   assert.equal(calculatePension({
     func: 'FO',
     scale: 1,
     employmentPercentage: 100,
     age: 25,
     selectedPercentage: 10,
-  }), 521.97)
+  }), 538.47)
 
   assert.equal(calculatePension({
     func: 'FO',
@@ -56,7 +56,17 @@ test('pensioen calculator keeps tax-boundary behavior', () => {
     employmentPercentage: 100,
     age: 33,
     selectedPercentage: 10,
-  }), 764.73)
+  }), 901.34)
+})
+
+test('pensioen calculator returns zero when there is no salary', () => {
+  assert.equal(calculatePension({
+    func: 'FO',
+    scale: 1,
+    employmentPercentage: 0,
+    age: 25,
+    selectedPercentage: 10,
+  }), 0)
 })
 
 test('blokbescherming calculator keeps existing bracket and compensation logic', () => {

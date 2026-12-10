@@ -41,17 +41,13 @@ export function calculatePensionContribution({
   const completedBrutoContribution = brutoContribution * (selectedPercentage / 10)
   const totalBruto = completedBrutoContribution + staffel1 + staffel2
 
-  let calculatedContribution
-  if (monthlySalary * 12 > taxOneMaxYearlySalary) {
-    calculatedContribution = totalBruto * tariffTwoPercentage
-  } else if ((monthlySalary * 12) + (totalBruto * 12) > taxOneMaxYearlySalary) {
-    const tariffOneLeftOver = taxOneMaxYearlySalary - (monthlySalary * 12)
-    const tariffTwoAmount = (totalBruto * 12) - tariffOneLeftOver
-    const netYearly = tariffOneLeftOver * tariffOnePercentage + tariffTwoAmount * tariffTwoPercentage
-    calculatedContribution = netYearly / 12
-  } else {
-    calculatedContribution = totalBruto * tariffOnePercentage
-  }
+  const yearlySalary = monthlySalary * 12
+  const firstBracketSalary = Math.min(yearlySalary, taxOneMaxYearlySalary)
+  const secondBracketSalary = yearlySalary - firstBracketSalary
+  const totalNetSalary = firstBracketSalary * tariffOnePercentage + secondBracketSalary * tariffTwoPercentage
+  const calculatedContribution = yearlySalary > 0
+    ? totalBruto * (totalNetSalary / yearlySalary)
+    : 0
 
   return {
     monthlySalary,
