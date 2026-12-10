@@ -29,7 +29,7 @@
             <li class="nav-item">
               <NuxtLink @click.native="collapseNavbar" class="nav-link" exact-active-class="active"
                         to="/pensioencalculator">Pensioenbijdrage Calculator
-              </NuxtLink><span v-if="showBlokbeschermingBadge" class="badge bg-info ms-2">Nieuw</span>
+              </NuxtLink>
             </li>
             <li class="nav-item">
               <NuxtLink @click.native="collapseNavbar" class="nav-link" exact-active-class="active" to="/about">Over
@@ -88,7 +88,6 @@ const handleBlokbeschermingClick = () => {
 }
 
 .navbar .nav-link {
-  //color: white !important;
 }
 
 .navbar .nav-link:hover {
@@ -98,13 +97,11 @@ const handleBlokbeschermingClick = () => {
 
 .navbar .nav-link:active,
 .navbar .nav-link:focus {
-  //color: white !important;
   font-weight: bold;
 }
 
 .navbar-brand,
 .navbar-brand:hover {
-  //color: white !important;
   font-weight: bold;
 }
 </style>

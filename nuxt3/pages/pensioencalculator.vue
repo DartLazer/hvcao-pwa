@@ -17,7 +17,7 @@
 
           <div v-if="showAlert" class="alert alert-info col-lg-8 rounded-3 mt-3 alert-dismissible fade show"
                role="alert">
-            <h4 class="alert-heading">Tool bijgewerkt volgens de salaristabel van Juli 2025 & de Vrijvalstaffels voor 2025.</h4>
+            <h4 class="alert-heading">Tool bijgewerkt volgens de salaristabel van Jan 2026 & de Vrijvalstaffels voor 2026.</h4>
             <p class="mb-0">De gegevens die door de tool worden gebruikt zijn bijgewerkt volgens de nieuwste salaristabel in de cao.</p>
             <button type="button" class="btn-close" @click="dismissAlert" aria-label="Close"></button>
           </div>
@@ -147,11 +147,7 @@ import vrijvalStaffels from '@/assets/vrijvalstaffels.json';
 import {ref, nextTick} from "vue";
 import {getCookie, setCookie} from "~/services/CookieHandler";
 import {daysBetween} from "~/services/dateTimeUtils";
-
-const maxEmployerContribution = 137800;
-const taxOneMaxYearlySalary = 75518;
-const tarrifOnePercentage = 0.63;
-const tarrifTwoPercentage = 0.505;
+import {calculatePensionContribution, getSalaryByFunctionAndScale as getSalaryByFunctionAndScaleBase} from "~/services/pensionCalculator";
 
 const formData = ref({
   salaryScale: 1,
@@ -183,50 +179,25 @@ function dismissAlert() {
 }
 
 function getSalaryByFunctionAndScale(func, scale) {
-  const scaleEntry = salarisTabel[scale.toString()];
-  if (!scaleEntry) {
-    console.error('Scale entry not found');
-    return 0;
-  }
-  const salaryString = func === 'FO' ? scaleEntry.fo : scaleEntry.cpt;
-  return Number(salaryString.replace(',', '.')) * (formData.value.employmentPercentage / 100);
-}
-
-function getVrijvalStaffelsByAge(age) {
-  return vrijvalStaffels[age.toString()] || {};
-}
-
-function calculateVrijval(monthlySalary, staffels, retirementGivingSalary) {
-  const vrijval_1 = retirementGivingSalary > maxEmployerContribution
-      ? (maxEmployerContribution / 12) * staffels[1]
-      : (retirementGivingSalary / 12) * staffels[1];
-  const vrijval_2 = retirementGivingSalary > maxEmployerContribution
-      ? ((retirementGivingSalary - maxEmployerContribution) / 12) * staffels[2]
-      : 0;
-  staffel_1.value = vrijval_1;
-  staffel_2.value = vrijval_2;
-  return vrijval_1 + vrijval_2;
+  return getSalaryByFunctionAndScaleBase(salarisTabel, func, scale, formData.value.employmentPercentage);
 }
 
 function calculateContribution() {
-  const monthlySalary = getSalaryByFunctionAndScale(formData.value.function, formData.value.salaryScale);
-  const retirementGivingSalary = monthlySalary * 12.84;
-  const staffels = getVrijvalStaffelsByAge(formData.value.age);
-  const vrijval = calculateVrijval(monthlySalary, staffels, retirementGivingSalary);
-
-  const brutoContribution = retirementGivingSalary / 12 * 0.1;
-  const completedBrutoContribution = brutoContribution * (selectedPercentage.value / 10);
-  brutoToeslag.value = brutoContribution;
-  netoBrutoToeslag.value = completedBrutoContribution;
-  totalBruto.value = completedBrutoContribution + vrijval;
-
-  const yearlySalary = monthlySalary * 12;
-  if (yearlySalary <= 0) return;
-  const totalNetSalary = yearlySalary > taxOneMaxYearlySalary
-      ? taxOneMaxYearlySalary * tarrifOnePercentage + (yearlySalary - taxOneMaxYearlySalary) * tarrifTwoPercentage
-      : yearlySalary * tarrifOnePercentage;
-  const effectiveTaxRate = totalNetSalary / yearlySalary;
-  calculatedContribution.value = totalBruto.value * effectiveTaxRate;
+  const calculation = calculatePensionContribution({
+    salaryTable: salarisTabel,
+    vrijvalStaffels,
+    func: formData.value.function,
+    scale: formData.value.salaryScale,
+    employmentPercentage: formData.value.employmentPercentage,
+    age: formData.value.age,
+    selectedPercentage: selectedPercentage.value,
+  });
+  brutoToeslag.value = calculation.brutoContribution;
+  netoBrutoToeslag.value = calculation.completedBrutoContribution;
+  staffel_1.value = calculation.staffel1;
+  staffel_2.value = calculation.staffel2;
+  totalBruto.value = calculation.totalBruto;
+  calculatedContribution.value = calculation.calculatedContribution;
 
   showResults.value = true;
   nextTick(() => {
