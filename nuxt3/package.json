@@ -1,7 +1,7 @@
 {
   "private": true,
   "engines": {
-    "node": ">=22 <23",
+    "node": ">=22.22.3 <23",
     "npm": ">=10"
   },
   "scripts": {
@@ -16,8 +16,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
-    "@vite-pwa/nuxt": "^0.10.8",
-    "nuxt": "^3.21.11",
+    "@vite-pwa/nuxt": "^2.0.5",
+    "nuxt": "^4.7.1",
     "sass": "^1.93.2"
   },
   "dependencies": {
@@ -30,5 +30,12 @@
     "idb-keyval": "^6.2.1",
     "pinia": "^2.2.5",
     "posthog-js": "^1.100.0"
+  },
+  "overrides": {
+    "@vercel/nft": {
+      "@mapbox/node-pre-gyp": {
+        "tar": "^8.1.6"
+      }
+    }
   }
 }

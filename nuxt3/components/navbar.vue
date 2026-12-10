@@ -88,7 +88,6 @@ const handleBlokbeschermingClick = () => {
 }
 
 .navbar .nav-link {
-  //color: white !important;
 }
 
 .navbar .nav-link:hover {
@@ -98,13 +97,11 @@ const handleBlokbeschermingClick = () => {
 
 .navbar .nav-link:active,
 .navbar .nav-link:focus {
-  //color: white !important;
   font-weight: bold;
 }
 
 .navbar-brand,
 .navbar-brand:hover {
-  //color: white !important;
   font-weight: bold;
 }
 </style>

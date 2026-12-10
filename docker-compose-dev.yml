@@ -5,6 +5,7 @@ services:
     build:
       context: .
       dockerfile: Nuxt3Dockerfile
+      target: build
       args:
         NUXT_PUBLIC_API_REMOTE_HOST: ${NUXT_PUBLIC_API_REMOTE_HOST:-http://localhost:8002}
     command: npm run dev

@@ -1,5 +1,6 @@
 // @ts-ignore
 export default defineNuxtConfig({
+  srcDir: '.',
   ssr: false,
   runtimeConfig: {
       public: {
@@ -29,7 +30,6 @@ export default defineNuxtConfig({
 
   pwa: {
       registerType: 'autoUpdate',
-      includeAssets: ['~/assets/styles/main.scss', '~/assets/styles/background.css', '~/public/static/mobile_bg.jpg', '~/public/static/desktop_bg.png'],
       manifest: {
           name: 'HV CAO Pwa',
           short_name: 'HVCAO',
@@ -491,7 +491,7 @@ export default defineNuxtConfig({
 
 
       },
-      workbox: {
+      generateSW: {
           globPatterns: ['**/*.{js,css,html,png,jpg,svg,ico}'],
       },
       installPrompt: true,
