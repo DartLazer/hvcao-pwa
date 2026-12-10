@@ -62,8 +62,8 @@ test('pensioen calculator applies the effective net rate near the tax boundary',
 test('pensioen calculator returns zero when there is no salary', () => {
   assert.equal(calculatePension({
     func: 'FO',
-    scale: 0,
-    employmentPercentage: 100,
+    scale: 1,
+    employmentPercentage: 0,
     age: 25,
     selectedPercentage: 10,
   }), 0)
